@@ -19,7 +19,7 @@ export const variables = defineEnvVars({
 	},
 	ADMIN_PASSWORD: {
 		description:
-			'Password for the /studio orders page (HTTP basic auth, any username). Leave unset to disable the page.',
+			'Password for the /studio login. Leave unset to disable the studio. Changing it signs everyone out.',
 		schema: optional
 	}
 });

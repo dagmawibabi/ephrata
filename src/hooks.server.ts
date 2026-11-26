@@ -1,31 +1,30 @@
-import { timingSafeEqual } from 'node:crypto';
-import { ADMIN_PASSWORD } from '$app/env/private';
+import { redirect } from '@sveltejs/kit';
 import type { Handle } from '@sveltejs/kit/hooks';
-
-function same(a: string, b: string) {
-	const x = Buffer.from(a);
-	const y = Buffer.from(b);
-	return x.length === y.length && timingSafeEqual(x, y);
-}
+import { SESSION_COOKIE, isValidSession, loginEnabled } from '#lib/server/auth.ts';
 
 export const handle: Handle = async ({ event, resolve }) => {
-	if (event.url.pathname.startsWith('/studio')) {
-		if (!ADMIN_PASSWORD) return new Response('Not found', { status: 404 });
+	const path = event.url.pathname;
 
-		const header = event.request.headers.get('authorization') ?? '';
-		const [scheme, encoded] = header.split(' ');
-		const password = scheme === 'Basic' && encoded ? Buffer.from(encoded, 'base64').toString().split(':').slice(1).join(':') : '';
+	if (path === '/studio' || path.startsWith('/studio/')) {
+		if (!loginEnabled()) return new Response('Not found', { status: 404 });
 
-		if (!same(password, ADMIN_PASSWORD)) {
-			return new Response('Authentication required', {
-				status: 401,
-				headers: { 'WWW-Authenticate': 'Basic realm="Studio", charset="UTF-8"' }
-			});
+		const isLogin = path === '/studio/login';
+		const signedIn = isValidSession(event.cookies.get(SESSION_COOKIE));
+
+		if (!signedIn && !isLogin) {
+			redirect(303, `/studio/login?next=${encodeURIComponent(path + event.url.search)}`);
+		}
+		if (signedIn && isLogin && event.request.method === 'GET') {
+			redirect(303, '/studio');
 		}
 	}
 
 	const response = await resolve(event);
 	response.headers.set('X-Content-Type-Options', 'nosniff');
 	response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+	if (path.startsWith('/studio')) {
+		response.headers.set('X-Robots-Tag', 'noindex, nofollow');
+		response.headers.set('Cache-Control', 'no-store');
+	}
 	return response;
 };

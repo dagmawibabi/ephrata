@@ -40,7 +40,7 @@ If two people pay for the same piece at the same moment, the second order is sav
 
 ## Orders
 
-Orders are saved to `data/orders.json` (git-ignored; it holds customer details). See them at `/studio`: set `ADMIN_PASSWORD` in `.env`, then log in with any username and that password.
+Orders are saved to `data/orders.json` (git-ignored; it holds customer details). See them at `/studio`: set `ADMIN_PASSWORD` in `.env` and sign in with it at `/studio/login`. Sessions last 14 days; five wrong guesses lock that IP out for 15 minutes; changing the password signs everyone out.
 
 ## Deploy
 

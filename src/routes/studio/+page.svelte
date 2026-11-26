@@ -1,9 +1,13 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { formatDate, formatPrice } from '#lib/format.ts';
+	import { site } from '#lib/site.ts';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const total = $derived(data.orders.filter((o) => o.status === 'paid').reduce((s, o) => s + o.payment.amount, 0));
+	const refunds = $derived(data.orders.filter((o) => o.status === 'refund_due').length);
 </script>
 
 <svelte:head>
@@ -11,10 +15,27 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
+<header class="sbar">
+	<div class="wrap inner">
+		<a href="/studio" class="mark">{site.name}<span class="dot">.</span> <span class="tag">Studio</span></a>
+		<div class="actions">
+			<a href="/" class="ghostlink" target="_blank" rel="noreferrer">View site ↗</a>
+			<ThemeToggle />
+			<form method="POST" action="?/logout" use:enhance>
+				<button class="signout">Sign out</button>
+			</form>
+		</div>
+	</div>
+</header>
+
 <section class="wrap">
-	<span class="eyebrow">Studio</span>
+	<span class="eyebrow dash">Dashboard</span>
 	<h1>Orders</h1>
-	<p class="sum">{data.orders.length} orders · {formatPrice(total)} received</p>
+	<div class="stats">
+		<div><span>Orders</span><strong>{data.orders.length}</strong></div>
+		<div><span>Received</span><strong>{formatPrice(total)}</strong></div>
+		<div><span>Refunds due</span><strong class:warn={refunds > 0}>{refunds}</strong></div>
+	</div>
 
 	{#each data.orders as o (o.id)}
 		<article class:refund={o.status === 'refund_due'}>
@@ -49,13 +70,117 @@
 </section>
 
 <style>
+	.sbar {
+		position: sticky;
+		top: 0;
+		z-index: 30;
+		margin-bottom: clamp(2rem, 5vw, 3.5rem);
+		border-bottom: 1px solid var(--line);
+		background: color-mix(in srgb, var(--paper) 82%, transparent);
+		backdrop-filter: blur(14px);
+	}
+	.inner {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		height: 4.25rem;
+	}
+	.mark {
+		display: flex;
+		align-items: center;
+		font-family: var(--serif);
+		font-style: italic;
+		font-size: 1.5rem;
+	}
+	.dot {
+		color: var(--accent);
+	}
+	.tag {
+		margin-left: 0.6rem;
+		padding: 0.2rem 0.6rem;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		font-family: var(--sans);
+		font-style: normal;
+		font-size: 0.68rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--ink-2);
+	}
+	.actions {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+	}
+	.ghostlink {
+		font-size: 0.84rem;
+		color: var(--ink-2);
+		transition: color 0.3s;
+	}
+	.ghostlink:hover {
+		color: var(--accent);
+	}
+	.signout {
+		height: 38px;
+		padding: 0 1rem;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		background: none;
+		color: var(--ink);
+		font: inherit;
+		font-size: 0.82rem;
+		cursor: pointer;
+		transition:
+			border-color 0.3s,
+			color 0.3s;
+	}
+	.signout:hover {
+		border-color: var(--danger);
+		color: var(--danger);
+	}
 	h1 {
 		font-size: clamp(3rem, 8vw, 5rem);
-		margin: 0.5rem 0;
+		margin: 0.75rem 0 1.75rem;
 	}
-	.sum {
-		color: var(--ink-2);
+	.stats {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 0.75rem;
 		margin-bottom: 2.5rem;
+	}
+	.stats div {
+		display: grid;
+		gap: 0.4rem;
+		padding: 1.1rem 1.25rem;
+		border: 1px solid var(--line);
+		background: var(--card);
+		border-radius: 10px;
+	}
+	.stats span {
+		font-size: 0.72rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.stats strong {
+		font-family: var(--serif);
+		font-weight: 400;
+		font-size: clamp(1.6rem, 3vw, 2.2rem);
+		line-height: 1;
+	}
+	.stats .warn {
+		color: var(--danger);
+	}
+	@media (max-width: 560px) {
+		.stats {
+			grid-template-columns: 1fr;
+		}
+		.ghostlink {
+			display: none;
+		}
+	}
+	article {
+		border-radius: 10px;
 	}
 	article {
 		border: 1px solid var(--line);

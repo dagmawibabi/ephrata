@@ -38,6 +38,9 @@
 		lastY = y;
 	}
 
+	// The studio (login and orders) has its own chrome
+	const isStudio = $derived(page.url.pathname.startsWith('/studio'));
+
 	const isActive = (href: string) => (href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href));
 </script>
 
@@ -48,6 +51,9 @@
 	<meta name="description" content="Original paintings by {site.name}. View the collection and buy directly from the artist." />
 </svelte:head>
 
+{#if isStudio}
+	{@render children()}
+{:else}
 <div class="progress" aria-hidden="true"></div>
 
 <header class:scrolled={y > 12} class:hidden class:open={menuOpen}>
@@ -115,6 +121,7 @@
 </footer>
 
 <button class="top" class:show={y > 900} onclick={() => window.scrollTo({ top: 0 })} aria-label="Back to top">↑</button>
+{/if}
 
 <style>
 	/* Scroll progress, driven by CSS scroll timelines where supported */
