@@ -1,0 +1,344 @@
+/*
+ * Theme tokens. Dark is the default; [data-theme='light'] switches.
+ * --paper = page background, --ink = text. Names kept from the first version.
+ */
+:root {
+	--paper: #0e0d0b;
+	--paper-2: #161512;
+	--card: #1a1815;
+	--raise: #211f1b;
+	--ink: #efe9df;
+	--ink-2: #b9b1a4;
+	--muted: #7f776b;
+	--line: #2a2722;
+	--line-2: #3a362f;
+	--accent: #e0a45f;
+	--accent-2: #8fa3ff;
+	--on-accent: #0e0d0b;
+	--ok: #7fbf8f;
+	--danger: #e57a66;
+	--shadow: 0 30px 70px -30px rgb(0 0 0 / 0.8);
+	--grain-opacity: 0.05;
+
+	--serif: 'Instrument Serif', 'Times New Roman', serif;
+	--sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+	--gutter: clamp(1rem, 4vw, 3rem);
+	--max: 1360px;
+	--radius: 2px;
+	--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+	--ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+	color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+	--paper: #f4f1eb;
+	--paper-2: #ebe6dd;
+	--card: #fbf9f5;
+	--raise: #ffffff;
+	--ink: #16130f;
+	--ink-2: #4a443c;
+	--muted: #857c70;
+	--line: #ddd6ca;
+	--line-2: #cbc3b5;
+	--accent: #233a8c;
+	--accent-2: #c9752a;
+	--on-accent: #f4f1eb;
+	--ok: #2f6b45;
+	--danger: #a23a2a;
+	--shadow: 0 30px 60px -28px rgb(40 28 12 / 0.4);
+	--grain-opacity: 0.035;
+
+	color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	scroll-behavior: smooth;
+	interpolate-size: allow-keywords;
+}
+
+body {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--sans);
+	font-size: 16px;
+	line-height: 1.6;
+	font-weight: 360;
+	transition:
+		background-color 0.5s var(--ease),
+		color 0.5s var(--ease);
+}
+
+/* Film grain: barely there, gives the dark surfaces some tooth */
+body::after {
+	content: '';
+	position: fixed;
+	inset: 0;
+	z-index: 200;
+	pointer-events: none;
+	opacity: var(--grain-opacity);
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+a {
+	color: inherit;
+	text-decoration: none;
+}
+
+h1,
+h2,
+h3 {
+	font-family: var(--serif);
+	font-weight: 400;
+	line-height: 1.02;
+	letter-spacing: -0.01em;
+	margin: 0;
+}
+
+p {
+	margin: 0;
+}
+
+em {
+	font-style: italic;
+}
+
+::selection {
+	background: var(--accent);
+	color: var(--on-accent);
+}
+
+:focus-visible {
+	outline: 1.5px solid var(--accent);
+	outline-offset: 3px;
+}
+
+.wrap {
+	width: 100%;
+	max-width: var(--max);
+	margin-inline: auto;
+	padding-inline: var(--gutter);
+}
+
+.eyebrow {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.6em;
+	font-size: 0.7rem;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--muted);
+	font-weight: 450;
+}
+
+.eyebrow.dash::before {
+	content: '';
+	width: 1.75rem;
+	height: 1px;
+	background: currentColor;
+	transform-origin: left;
+	animation: draw 1.2s var(--ease-out) both;
+}
+
+@keyframes draw {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+.accent {
+	color: var(--accent);
+}
+
+/* Buttons */
+.btn {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.65em;
+	height: 3.25rem;
+	padding: 0 1.6rem;
+	border: 1px solid var(--ink);
+	border-radius: 999px;
+	background: var(--ink);
+	color: var(--paper);
+	font: inherit;
+	font-size: 0.9rem;
+	font-weight: 450;
+	letter-spacing: 0.01em;
+	cursor: pointer;
+	overflow: hidden;
+	isolation: isolate;
+	transition:
+		color 0.45s var(--ease),
+		border-color 0.45s var(--ease),
+		transform 0.25s var(--ease);
+}
+
+/* fill wipes up from below on hover */
+.btn::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: var(--accent);
+	border-radius: inherit;
+	transform: translateY(101%);
+	transition: transform 0.5s var(--ease-out);
+}
+
+.btn:hover::before {
+	transform: none;
+}
+
+.btn:hover {
+	border-color: var(--accent);
+	color: var(--on-accent);
+}
+
+.btn:active {
+	transform: scale(0.98);
+}
+
+.btn[disabled] {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.btn[disabled]::before {
+	display: none;
+}
+
+.btn.ghost {
+	background: transparent;
+	color: var(--ink);
+	border-color: var(--line-2);
+}
+
+.btn .arr {
+	display: inline-block;
+	transition: transform 0.45s var(--ease-out);
+}
+
+.btn:hover .arr {
+	transform: translateX(4px);
+}
+
+.link {
+	background-image: linear-gradient(currentColor, currentColor);
+	background-size: 100% 1px;
+	background-position: 0 100%;
+	background-repeat: no-repeat;
+	padding-bottom: 1px;
+	transition: background-size 0.45s var(--ease-out);
+}
+
+.link:hover {
+	background-size: 0 1px;
+	background-position: 100% 100%;
+}
+
+.sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+}
+
+/* Reveal-on-scroll, applied by the `reveal` attachment */
+.reveal {
+	opacity: 0;
+	transform: translateY(22px);
+	filter: blur(4px);
+	transition:
+		opacity 1s var(--ease-out),
+		transform 1s var(--ease-out),
+		filter 1s var(--ease-out);
+}
+
+.reveal.in {
+	opacity: 1;
+	transform: none;
+	filter: none;
+}
+
+/* Headline lines that rise out of a mask. <span class="line"><span>text</span></span> */
+.line {
+	display: block;
+	overflow: hidden;
+	padding-bottom: 0.08em;
+	margin-bottom: -0.08em;
+}
+
+.line > span {
+	display: block;
+	animation: line-up 1.2s var(--ease-out) both;
+	animation-delay: calc(var(--i, 0) * 110ms + 80ms);
+}
+
+@keyframes line-up {
+	from {
+		transform: translateY(105%);
+	}
+}
+
+/* Page transitions (View Transitions API) */
+::view-transition-old(root) {
+	animation: vt-out 0.28s var(--ease) both;
+}
+
+::view-transition-new(root) {
+	animation: vt-in 0.5s var(--ease-out) both;
+}
+
+@keyframes vt-out {
+	to {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+@keyframes vt-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+	.reveal {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+}
