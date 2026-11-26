@@ -1,7 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { getArtwork } from '#lib/artworks.ts';
 import { getPaymentMethod, paymentMethods, site, type PaymentMethod } from '#lib/site.ts';
-import { isReferenceUsed, recordOrder, soldSlugs } from '#lib/server/orders.ts';
+import { isReferenceUsed, recordOrder, soldSlugs, storageKind } from '#lib/server/orders.ts';
 import { verificationMode, verifyPayment, type VerifiedPayment } from '#lib/server/verify.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -9,7 +9,10 @@ export const load: PageServerLoad = async ({ params }) => {
 	const art = getArtwork(params.slug);
 	if (!art) error(404, 'That painting could not be found.');
 	if (art.sold || (await soldSlugs()).has(art.slug)) redirect(303, `/works/${art.slug}`);
-	return { art, methods: paymentMethods, mode: verificationMode() };
+	// Checkout stays closed unless both payment checking and order saving work,
+	// so nobody pays for an order that can't be confirmed.
+	const mode = storageKind === 'unavailable' ? 'off' : verificationMode();
+	return { art, methods: paymentMethods, mode };
 };
 
 const str = (fd: FormData, key: string) => String(fd.get(key) ?? '').trim();
@@ -44,6 +47,10 @@ export const actions: Actions = {
 			errors.accountSuffix = 'Enter the last digits of the account you paid from.';
 		if (method?.extra?.name === 'phone' && values.payerPhone.replace(/\D/g, '').length < 9)
 			errors.payerPhone = 'Enter the phone number you paid from.';
+
+		if (storageKind === 'unavailable' || verificationMode() === 'off') {
+			return fail(503, { values, errors, message: `Online checkout isn’t switched on yet. Please email ${site.email} to buy this painting.` });
+		}
 
 		if (Object.keys(errors).length || !method) {
 			return fail(400, { values, errors, message: 'A few details need attention.' });
@@ -92,7 +99,7 @@ export const actions: Actions = {
 
 		const receiverChecked = p.settlementMatched !== null || !!p.receiverAccount || !!p.receiverName;
 
-		const { order } = await recordOrder({
+		const saved = await recordOrder({
 			artwork: { slug: art.slug, title: art.title, price: art.price },
 			buyer: {
 				name: values.name,
@@ -105,7 +112,15 @@ export const actions: Actions = {
 			review: receiverChecked ? undefined : 'The bank receipt did not include the receiver, so confirm the money arrived.'
 		});
 
-		redirect(303, `/orders/${order.id}`);
+		if (saved.duplicate) {
+			// Same buyer resubmitting (e.g. a double click): take them to their order.
+			// Anyone else: the receipt is already spent.
+			const prior = saved.order;
+			if (prior && prior.buyer.email.toLowerCase() === values.email.toLowerCase()) redirect(303, `/orders/${prior.id}`);
+			return fail(409, { values, errors: { reference: 'This receipt has already been used for an order.' }, message: 'That payment is already linked to an order.' });
+		}
+
+		redirect(303, `/orders/${saved.order.id}`);
 	}
 };
 

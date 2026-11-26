@@ -40,15 +40,31 @@ If two people pay for the same piece at the same moment, the second order is sav
 
 ## Orders
 
-Orders are saved to `data/orders.json` (git-ignored; it holds customer details). See them at `/studio`: set `ADMIN_PASSWORD` in `.env` and sign in with it at `/studio/login`. Sessions last 14 days; five wrong guesses lock that IP out for 15 minutes; changing the password signs everyone out.
+Orders are stored in one of two places, picked automatically:
+
+- **Upstash Redis**, when `KV_REST_API_URL` + `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) are set. Required on Vercel.
+- **`data/orders.json`** otherwise (git-ignored; it holds customer details). Fine locally and on any host with a permanent disk.
+
+On Vercel without Redis, checkout stays closed so nobody pays for an order that can't be saved.
+
+See orders at `/studio`: set `ADMIN_PASSWORD` and sign in at `/studio/login`. Sessions last 14 days; five wrong guesses lock that IP out for 15 minutes; changing the password signs everyone out.
 
 ## Deploy
 
-Uses `@sveltejs/adapter-node` because orders are written to disk, so host it somewhere with a persistent disk (a VPS, Railway, Render or Fly with a volume).
+### Vercel
+
+The build switches to `@sveltejs/adapter-vercel` automatically when Vercel builds it.
+
+1. Import the GitHub repo. **Framework Preset: SvelteKit** (leave Build Command and Output Directory on their defaults — don't set `public`).
+2. **Storage → Marketplace → Upstash (Redis)** → create a database and connect it to this project. That adds the `KV_REST_API_*` variables.
+3. **Settings → Environment Variables**: add `VERIFY_ET_API_KEY` and `ADMIN_PASSWORD`.
+4. Redeploy.
+
+### Any Node host (VPS, Railway, Render, Fly)
 
 ```sh
 npm run build
 node build
 ```
 
-Set `VERIFY_ET_API_KEY` (and `ADMIN_PASSWORD`) in the host's environment. Mock mode never runs in production.
+Set `VERIFY_ET_API_KEY` and `ADMIN_PASSWORD`, and either give it a persistent disk for `ORDERS_FILE` or set the Upstash variables. Mock mode never runs in production.

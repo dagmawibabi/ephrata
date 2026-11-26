@@ -29,6 +29,14 @@
 </header>
 
 <section class="wrap">
+	{#if data.storage === 'unavailable'}
+		<p class="alert">Checkout is closed: orders can’t be saved on Vercel without a database. Add the <strong>Upstash Redis</strong> integration to this project in the Vercel dashboard, then redeploy.</p>
+	{:else if data.verification === 'off'}
+		<p class="alert">Checkout is closed: set <code>VERIFY_ET_API_KEY</code> so payments can be verified.</p>
+	{:else if data.verification === 'mock'}
+		<p class="alert soft">Test mode: payments are not really checked. References starting with TEST pass.</p>
+	{/if}
+
 	<span class="eyebrow dash">Dashboard</span>
 	<h1>Orders</h1>
 	<div class="stats">
@@ -141,6 +149,22 @@
 	h1 {
 		font-size: clamp(3rem, 8vw, 5rem);
 		margin: 0.75rem 0 1.75rem;
+	}
+	.alert {
+		margin-bottom: 2rem;
+		padding: 0.9rem 1.1rem;
+		border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+		background: color-mix(in srgb, var(--danger) 9%, transparent);
+		border-radius: 10px;
+		font-size: 0.9rem;
+	}
+	.alert.soft {
+		border-color: var(--line-2);
+		background: var(--card);
+		color: var(--ink-2);
+	}
+	.alert strong {
+		font-weight: 550;
 	}
 	.stats {
 		display: grid;
